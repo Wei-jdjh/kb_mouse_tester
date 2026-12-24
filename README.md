@@ -3,6 +3,12 @@
 A testing utility for US (Taiwan) keyboards and mice.  
 適用於美式鍵盤（臺灣）與滑鼠的輕量測試小工具，使用 Rust 與 `eframe` 開發。
 
+## 下載與使用 (Download)
+
+一般 Windows 使用者免安裝環境，請前往 [Releases 頁面](https://github.com/Wei-jdjh/kb_mouse_tester/releases/latest) 下載最新的 `kb_mouse_tester.exe`，雙擊即可直接執行。
+
+*(首次開啟若出現 Windows SmartScreen 警告，請點選「其他資訊」→「仍要執行」。)*
+
 ## 功能特色 (Features)
 
 - **鍵盤測試**：針對 US (Taiwan) 實體配置設計，即時顯示按鍵觸發狀態。
@@ -18,5 +24,5 @@ A testing utility for US (Taiwan) keyboards and mice.
 
 1. 下載此儲存庫：
    ```bash
-   git clone [https://github.com/Wei-jdjh/kb_mouse_tester.git](https://github.com/Wei-jdjh/kb_mouse_tester.git)
+   git clone https://github.com/Wei-jdjh/kb_mouse_tester.git
    cd kb_mouse_tester
