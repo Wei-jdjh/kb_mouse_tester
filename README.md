@@ -5,7 +5,9 @@ A testing utility for US (Taiwan) keyboards and mice.
 
 ## 下載與使用 (Download)
 
-一般 Windows 使用者免安裝環境，請前往 [Releases 頁面](https://github.com/Wei-jdjh/kb_mouse_tester/releases/latest) 下載最新的 `kb_mouse_tester.exe`，雙擊即可直接執行。
+一般 Windows 使用者免安裝環境，請前往 [Releases 頁面](https://github.com/Wei-jdjh/kb_mouse_tester/releases/latest) 下載最新的 `.zip` 壓縮檔（例如 `kb_mouse_tester-v0.0.1-windows.zip`）。
+
+下載完成後，請**先解壓縮**，再雙擊資料夾內的 `kb_mouse_tester.exe` 即可直接執行。
 
 *(首次開啟若出現 Windows SmartScreen 警告，請點選「其他資訊」→「仍要執行」。)*
 
