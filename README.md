@@ -1,0 +1,22 @@
+# kb_mouse_tester
+
+A testing utility for US (Taiwan) keyboards and mice.  
+適用於美式鍵盤（臺灣）與滑鼠的輕量測試小工具，使用 Rust 與 `eframe` 開發。
+
+## 功能特色 (Features)
+
+- **鍵盤測試**：針對 US (Taiwan) 實體配置設計，即時顯示按鍵觸發狀態。
+- **滑鼠測試**：偵測滑鼠按鍵點擊與操作反應。
+- **輕量原生應用**：基於 Rust 與 Windows 原生 API (`windows-sys`) 建置，啟動快速、免安裝多餘環境。
+
+## 系統需求 (Requirements)
+
+- Windows 作業系統（專案依賴 `windows-sys`）
+- [Rust 工具鏈](https://www.rust-lang.org/)（僅從原始碼編譯時需要）
+
+## 如何建置與執行 (Build & Run)
+
+1. 下載此儲存庫：
+   ```bash
+   git clone [https://github.com/Wei-jdjh/kb_mouse_tester.git](https://github.com/Wei-jdjh/kb_mouse_tester.git)
+   cd kb_mouse_tester
