@@ -26,14 +26,17 @@ A testing utility for US (Taiwan) keyboards and mice.
    ```bash
    git clone https://github.com/Wei-jdjh/kb_mouse_tester.git
    cd kb_mouse_tester
+   ```
 
 2. 開發模式執行：
    ```bash
    cargo run
+   ```
    
 3. 編譯最佳化執行檔（Release）：
    ```bash
    cargo build --release
+   ```
 
 ## 授權條款 (License)
-本專案採用 MIT License 授權。
+本專案採用 [MIT License](LICENSE) 授權。
