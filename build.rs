@@ -12,8 +12,8 @@ fn main() {
             "LegalCopyright",
             "Copyright © 2026 林明緯. All Rights Reserved.",
         );
-        res.set("FileVersion", "0.0.1");
-        res.set("ProductVersion", "0.0.1");
+        res.set("FileVersion", "0.0.2");
+        res.set("ProductVersion", "0.0.2");
 
         res.compile()
             .expect("無法編譯 Windows 資源檔 (icon / 版權資訊)");

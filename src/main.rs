@@ -422,7 +422,8 @@ fn build_layout(layout_type: KeyboardLayoutType) -> Vec<KeyDef> {
 #[cfg(windows)]
 fn start_windows_keyboard_hook(tx: Sender<KeyEventMsg>) {
     use windows_sys::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
-    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{VK_APPS, VK_LWIN, VK_RWIN};
+    use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{VK_APPS, VK_LWIN, VK_RWIN, VK_SNAPSHOT};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         CallNextHookEx, DispatchMessageW, GetMessageW, SetWindowsHookExW, TranslateMessage,
         KBDLLHOOKSTRUCT, LLKHF_EXTENDED, MSG, WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN,
@@ -442,7 +443,8 @@ fn start_windows_keyboard_hook(tx: Sender<KeyEventMsg>) {
 
             if (is_down || is_up) && BLOCK_SPECIAL_KEYS.load(Ordering::Relaxed) {
                 if let Some(lock) = HOOK_TX.get() {
-                    if let Ok(sender) = lock.lock() {
+                    // 使用 try_lock 避免阻塞低階鉤子導致 Windows 逾時放棄攔截
+                    if let Ok(sender) = lock.try_lock() {
                         let _ = sender.send(KeyEventMsg {
                             vk,
                             extended,
@@ -450,7 +452,13 @@ fn start_windows_keyboard_hook(tx: Sender<KeyEventMsg>) {
                         });
                     }
                 }
-                if vk == VK_LWIN as u32 || vk == VK_RWIN as u32 || vk == VK_APPS as u32 {
+                // 攔截左/右 Win 鍵、選單鍵 (Menu/Apps)、PrtSc 鍵 (Snapshot)：
+                // 按下與放開皆直接回傳 1，阻止彈出開始功能表、右鍵選單與系統截圖／剪取工具
+                if vk == VK_LWIN as u32
+                    || vk == VK_RWIN as u32
+                    || vk == VK_APPS as u32
+                    || vk == VK_SNAPSHOT as u32
+                {
                     return 1;
                 }
             }
@@ -459,7 +467,12 @@ fn start_windows_keyboard_hook(tx: Sender<KeyEventMsg>) {
     }
 
     std::thread::spawn(move || unsafe {
-        let hook = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook_proc), std::ptr::null_mut(), 0);
+        // 先傳入 null_mut()（Windows 10/11 跨執行緒最穩定），失敗再改用 GetModuleHandleW
+        let mut hook = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook_proc), std::ptr::null_mut(), 0);
+        if hook.is_null() {
+            let h_mod = GetModuleHandleW(std::ptr::null());
+            hook = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook_proc), h_mod, 0);
+        }
         if hook.is_null() {
             return;
         }
@@ -509,6 +522,7 @@ fn poll_special_windows_keys(
         ("NUM_3", 0x63),
         ("NUM_0", 0x60),
         ("NUM_DOT", 0x6E),
+        ("NUM_ENTER", 0x0D),
         ("MEDIA_CALC", 0xB7),
         ("MEDIA_MUTE", 0xAD),
         ("MEDIA_VOLDN", 0xAE),
@@ -857,7 +871,7 @@ impl TesterApp {
             }
             ui.separator();
             ui.label(
-                RichText::new("提示：按鍵左上為英文/數字、右上為注音、左下為倉頡。「Win」鍵與「選單」鍵已攔截系統功能。")
+                RichText::new("提示：按鍵左上為英文/數字、右上為注音、左下為倉頡。「Win」、「選單」與「PrtSc」已攔截系統功能。")
                     .size(13.0)
                     .color(Color32::from_rgb(100, 116, 139)),
             );
@@ -1036,7 +1050,7 @@ impl TesterApp {
                     .strong(),
             );
             ui.add_space(4.0);
-            ui.label(RichText::new("程式版本：0.0.1").size(16.0));
+            ui.label(RichText::new("程式版本：0.0.2").size(16.0));
             ui.add_space(16.0);
             ui.separator();
             ui.add_space(12.0);
@@ -1175,6 +1189,18 @@ fn load_cjk_font(ctx: &egui::Context) {
     }
 }
 
+fn load_app_icon() -> Option<egui::IconData> {
+    let bytes = include_bytes!("../app.ico");
+    let img = image::load_from_memory_with_format(bytes, image::ImageFormat::Ico).ok()?;
+    let rgba = img.to_rgba8();
+    let (width, height) = rgba.dimensions();
+    Some(egui::IconData {
+        rgba: rgba.into_raw(),
+        width,
+        height,
+    })
+}
+
 fn main() -> eframe::Result<()> {
     let (tx, rx) = mpsc::channel();
 
@@ -1184,11 +1210,17 @@ fn main() -> eframe::Result<()> {
     #[cfg(not(windows))]
     let _ = tx;
 
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title("鍵盤滑鼠測試工具")
+        .with_inner_size([1240.0, 540.0])
+        .with_min_inner_size([900.0, 480.0]);
+
+    if let Some(icon) = load_app_icon() {
+        viewport = viewport.with_icon(Arc::new(icon));
+    }
+
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("鍵盤滑鼠測試工具")
-            .with_inner_size([1240.0, 540.0])
-            .with_min_inner_size([900.0, 480.0]),
+        viewport,
         ..Default::default()
     };
 
