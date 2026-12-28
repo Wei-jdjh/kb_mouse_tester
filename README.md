@@ -1,5 +1,9 @@
 # kb_mouse_tester
 
+<p align="center">
+  <img src="kb_mouse_tester.png" width="128" alt="Wei的網路小工具圖示">
+</p>
+
 A testing utility for US (Taiwan) keyboards and mice.  
 適用於美式鍵盤（臺灣）與滑鼠的輕量測試小工具，使用 Rust 與 `eframe` 開發。
 
